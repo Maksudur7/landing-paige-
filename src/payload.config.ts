@@ -58,6 +58,8 @@ export default buildConfig({
         pool: {
           connectionString: databaseUrl,
           max: 10,
+          connectionTimeoutMillis: 10000,
+          idleTimeoutMillis: 10000,
         },
         migrationDir: path.resolve(dirname, 'migrations/postgres'),
         prodMigrations: pgMigrations,
@@ -69,6 +71,14 @@ export default buildConfig({
         },
       }),
   onInit: async (payload) => {
+    if (process.env.VERCEL && !isPostgres) {
+      payload.logger.error(
+        'VERCEL CONFIG ERROR: DATABASE_URL is not set to a Neon PostgreSQL connection string (postgresql://...).',
+      )
+    }
+    if (process.env.VERCEL && !process.env.PAYLOAD_SECRET) {
+      payload.logger.error('VERCEL CONFIG ERROR: PAYLOAD_SECRET environment variable is missing.')
+    }
     if (process.env.PAYLOAD_SKIP_SEED === 'true') return
     try {
       if (!isPostgres) {
