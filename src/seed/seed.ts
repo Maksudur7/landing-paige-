@@ -23,23 +23,34 @@ async function seedMediaAsset(
   alt: string,
   caption: string,
 ) {
+  if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
+    return null
+  }
+
   const fullPath = path.resolve(process.cwd(), 'public', 'demo', fileName)
   if (!fs.existsSync(fullPath)) {
     return null
   }
 
-  return payload.create({
-    collection: 'media',
-    overrideAccess: true,
-    filePath: fullPath,
-    data: {
-      alt,
-      caption,
-      sourceAttribution: 'Original Editorial Studio Render (Local Asset)',
-      licenseType: 'client-owned',
-      permissionReference: `local://public/demo/${fileName}`,
-    },
-  })
+  try {
+    return await payload.create({
+      collection: 'media',
+      overrideAccess: true,
+      filePath: fullPath,
+      data: {
+        alt,
+        caption,
+        sourceAttribution: 'Original Editorial Studio Render (Local Asset)',
+        licenseType: 'client-owned',
+        permissionReference: `local://public/demo/${fileName}`,
+      },
+    })
+  } catch (error) {
+    payload.logger.warn(
+      `Seed media skipped for ${fileName}: ${error instanceof Error ? error.message : String(error)}`,
+    )
+    return null
+  }
 }
 
 async function runSeed(payload: Payload): Promise<void> {
@@ -92,54 +103,65 @@ async function runSeed(payload: Payload): Promise<void> {
     }),
   ])
 
-  const heroImg = await seedMediaAsset(
-    payload,
-    'hero-editorial.jpg',
-    'Sunlit Palm Springs courtyard wall with geometric shadow and magenta floral accent',
-    'Lead editorial cover visual.',
-  )
-  const leadThumbImg = await seedMediaAsset(
-    payload,
-    'lead-thumb.jpg',
-    'Minimalist editorial still life with folded broadsheet, camera lens, and fountain pen',
-    'Daily briefing desk composition.',
-  )
-  const newsletterImg = await seedMediaAsset(
-    payload,
-    'newsletter-feature.jpg',
-    'Mid-century tubular chrome and black leather lounge chair in studio light',
-    'Modernist studio chair showcase.',
-  )
-  const panoramicImg = await seedMediaAsset(
-    payload,
-    'panoramic-strip.jpg',
-    'Wide architectural view of travertine steps and desert modernist pavilion in Palm Springs',
-    'Palm Springs desert pavilion panorama.',
-  )
-  const card1Img = await seedMediaAsset(
-    payload,
-    'post-card-1.jpg',
-    'Glossy red architectural scale model and stacked design magazines on steel table',
-    'Architectural scale study.',
-  )
-  const card2Img = await seedMediaAsset(
-    payload,
-    'post-card-2.jpg',
-    'Cobalt silk scarf beside matte black sunglasses on textured limestone',
-    'Desert color study.',
-  )
-  const card3Img = await seedMediaAsset(
-    payload,
-    'post-card-3.jpg',
-    'Tailored navy coat next to vibrant red sculptural lounge chair in concrete loft',
-    'Material & silhouette report.',
-  )
-  const card4Img = await seedMediaAsset(
-    payload,
-    'post-card-4.jpg',
-    'Sculptural silver architectural rings and metallic hardware on pale slate',
-    'Craft & hardware showcase.',
-  )
+  const [
+    heroImg,
+    leadThumbImg,
+    newsletterImg,
+    panoramicImg,
+    card1Img,
+    card2Img,
+    card3Img,
+    card4Img,
+  ] = await Promise.all([
+    seedMediaAsset(
+      payload,
+      'hero-editorial.jpg',
+      'Sunlit Palm Springs courtyard wall with geometric shadow and magenta floral accent',
+      'Lead editorial cover visual.',
+    ),
+    seedMediaAsset(
+      payload,
+      'lead-thumb.jpg',
+      'Minimalist editorial still life with folded broadsheet, camera lens, and fountain pen',
+      'Daily briefing desk composition.',
+    ),
+    seedMediaAsset(
+      payload,
+      'newsletter-feature.jpg',
+      'Mid-century tubular chrome and black leather lounge chair in studio light',
+      'Modernist studio chair showcase.',
+    ),
+    seedMediaAsset(
+      payload,
+      'panoramic-strip.jpg',
+      'Wide architectural view of travertine steps and desert modernist pavilion in Palm Springs',
+      'Palm Springs desert pavilion panorama.',
+    ),
+    seedMediaAsset(
+      payload,
+      'post-card-1.jpg',
+      'Glossy red architectural scale model and stacked design magazines on steel table',
+      'Architectural scale study.',
+    ),
+    seedMediaAsset(
+      payload,
+      'post-card-2.jpg',
+      'Cobalt silk scarf beside matte black sunglasses on textured limestone',
+      'Desert color study.',
+    ),
+    seedMediaAsset(
+      payload,
+      'post-card-3.jpg',
+      'Tailored navy coat next to vibrant red sculptural lounge chair in concrete loft',
+      'Material & silhouette report.',
+    ),
+    seedMediaAsset(
+      payload,
+      'post-card-4.jpg',
+      'Sculptural silver architectural rings and metallic hardware on pale slate',
+      'Craft & hardware showcase.',
+    ),
+  ])
 
   const exhibitProtocol = await payload.create({
     collection: 'evidence-documents',

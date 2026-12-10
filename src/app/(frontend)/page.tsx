@@ -33,41 +33,47 @@ export default async function HomePage() {
       getPublishedPosts({ limit: 8 }),
     ])
 
+  const hero = landingPage?.hero
+  const featuredRowSection = landingPage?.featuredRowSection
+  const newsletterSection = landingPage?.newsletterSection
+  const aboutSection = landingPage?.aboutSection
+  const editorialGridSection = landingPage?.editorialGridSection
+
   const heroImageUrl = resolveMediaUrl(
-    landingPage.hero.heroImage,
+    hero?.heroImage,
     '/demo/hero-editorial.jpg',
     'hero',
   )
   const miniLeadImageUrl = resolveMediaUrl(
-    landingPage.hero.miniFeatureImage,
+    hero?.miniFeatureImage,
     leadPosts[0]
       ? resolveMediaUrl(leadPosts[0].featuredImage, leadPosts[0].fallbackImagePath, 'card')
       : '/demo/lead-thumb.jpg',
     'card',
   )
   const newsletterSideUrl = resolveMediaUrl(
-    landingPage.newsletterSection.sideImage,
+    newsletterSection?.sideImage,
     '/demo/newsletter-feature.jpg',
     'hero',
   )
   const panoramicUrl = resolveMediaUrl(
-    landingPage.aboutSection.panoramicImage,
+    aboutSection?.panoramicImage,
     '/demo/panoramic-strip.jpg',
     'hero',
   )
 
   const highlightedList =
     freshPosts.length > 0
-      ? freshPosts.slice(0, landingPage.featuredRowSection.maxItems ?? 2)
+      ? freshPosts.slice(0, featuredRowSection?.maxItems ?? 2)
       : fallbackPosts.slice(0, 2)
 
   const editorialGrid =
     gridPosts.length > 0
-      ? gridPosts.slice(0, landingPage.editorialGridSection.maxItems ?? 4)
+      ? gridPosts.slice(0, editorialGridSection?.maxItems ?? 4)
       : fallbackPosts.slice(0, 4)
 
   const miniLeadTarget =
-    landingPage.hero.miniFeatureLinkHref ||
+    hero?.miniFeatureLinkHref ||
     (leadPosts[0] ? `/posts/${leadPosts[0].slug}` : '/posts')
 
   const market = landingPage.marketExpertiseSection
@@ -102,8 +108,8 @@ export default async function HomePage() {
       <section className="hero-editorial">
         <div className="editorial-container">
           <h1 className="hero-display-title hero-enter">
-            <span>{landingPage.hero.headlineLine1}</span>
-            <span>{landingPage.hero.headlineLine2}</span>
+            <span>{hero?.headlineLine1 || 'Read Beyond'}</span>
+            <span>{hero?.headlineLine2 || 'the Headlines'}</span>
           </h1>
 
           <div className="hero-split">
@@ -111,7 +117,7 @@ export default async function HomePage() {
               {heroImageUrl && (
                 <Image
                   src={heroImageUrl}
-                  alt={`${landingPage.hero.headlineLine1} ${landingPage.hero.headlineLine2} — Will Cook Group Equity Union Real Estate Palm Springs`}
+                  alt={`${hero?.headlineLine1 || 'Read Beyond'} ${hero?.headlineLine2 || 'the Headlines'} — Will Cook Group Equity Union Real Estate Palm Springs`}
                   width={1200}
                   height={1540}
                   className="hero-left-img"
@@ -126,7 +132,7 @@ export default async function HomePage() {
                   <Link href={miniLeadTarget} className="mini-lead-thumb-wrap">
                     <Image
                       src={miniLeadImageUrl}
-                      alt={landingPage.hero.miniFeatureText}
+                      alt={hero?.miniFeatureText || 'Latest editorial briefing'}
                       width={640}
                       height={400}
                       className="mini-lead-thumb"
@@ -135,16 +141,22 @@ export default async function HomePage() {
                 )}
 
                 <div className="mini-lead-copy">
-                  <p className="mini-lead-text">{landingPage.hero.miniFeatureText}</p>
+                  <p className="mini-lead-text">
+                    {hero?.miniFeatureText ||
+                      'Your daily briefing on Palm Springs architecture, verified records, and modern real estate stories.'}
+                  </p>
                   <Link href={miniLeadTarget} className="bracket-link">
-                    {landingPage.hero.miniFeatureLinkLabel || '[ Read the Latest ]'}
+                    {hero?.miniFeatureLinkLabel || '[ Read the Latest ]'}
                   </Link>
                 </div>
               </div>
 
               <ScrollReveal className="hero-quote-wrap">
                 <div className="glow-box hero-quote-box">
-                  <p>{landingPage.hero.quoteBlockText}</p>
+                  <p>
+                    {hero?.quoteBlockText ||
+                      'If it matters to the record, verify it cleanly. End of story.'}
+                  </p>
                 </div>
               </ScrollReveal>
             </div>
@@ -157,7 +169,7 @@ export default async function HomePage() {
         <div className="editorial-container fresh-grid">
           <ScrollReveal>
             <h2 className="section-micro-heading">
-              {landingPage.featuredRowSection.sectionTitle}
+              {featuredRowSection?.sectionTitle || 'Fresh Off the Press'}
             </h2>
           </ScrollReveal>
 
@@ -176,14 +188,17 @@ export default async function HomePage() {
         <div className="editorial-container newsletter-split">
           <ScrollReveal>
             <NewsletterBox
-              heading={landingPage.newsletterSection.heading}
-              subheading={landingPage.newsletterSection.subheading}
-              emailLabel={landingPage.newsletterSection.emailLabel || 'Email *'}
+              heading={newsletterSection?.heading || 'Join the Dispatch'}
+              subheading={
+                newsletterSection?.subheading ||
+                'Get verified briefs, local market breakdowns, and new editorial dispatches straight to your inbox.'
+              }
+              emailLabel={newsletterSection?.emailLabel || 'Email *'}
               checkboxLabel={
-                landingPage.newsletterSection.checkboxLabel ||
+                newsletterSection?.checkboxLabel ||
                 'Yes, subscribe me to your newsletter. *'
               }
-              buttonLabel={landingPage.newsletterSection.buttonLabel || '[ Submit ]'}
+              buttonLabel={newsletterSection?.buttonLabel || '[ Submit ]'}
             />
           </ScrollReveal>
 
@@ -191,7 +206,7 @@ export default async function HomePage() {
             {newsletterSideUrl && (
               <Image
                 src={newsletterSideUrl}
-                alt={landingPage.newsletterSection.sideImageAlt || 'Editorial studio feature'}
+                alt={newsletterSection?.sideImageAlt || 'Editorial studio feature'}
                 width={1080}
                 height={1080}
                 className="newsletter-side-photo"
@@ -204,10 +219,13 @@ export default async function HomePage() {
       {/* 4. Centered About Band + Full-Width Panoramic Strip */}
       <section className="about-band">
         <ScrollReveal className="about-band-inner">
-          <h2>{landingPage.aboutSection.heading}</h2>
-          <p>{landingPage.aboutSection.body}</p>
-          <Link href={landingPage.aboutSection.ctaHref || '/evidence'} className="bracket-link">
-            {landingPage.aboutSection.ctaLabel || '[ View Evidence Registry ]'}
+          <h2>{aboutSection?.heading || 'Verified Records First'}</h2>
+          <p>
+            {aboutSection?.body ||
+              'WillCookPalmSprings.com pairs clean architectural storytelling with verified public records and structured fact tables.'}
+          </p>
+          <Link href={aboutSection?.ctaHref || '/evidence'} className="bracket-link">
+            {aboutSection?.ctaLabel || '[ View Evidence Registry ]'}
           </Link>
         </ScrollReveal>
       </section>
@@ -217,7 +235,7 @@ export default async function HomePage() {
           <Image
             src={panoramicUrl}
             alt={
-              landingPage.aboutSection.panoramicImageAlt ||
+              aboutSection?.panoramicImageAlt ||
               'Palm Springs desert modernist pavilion panorama — Will Cook Group Equity Union Real Estate'
             }
             width={1600}
@@ -232,13 +250,13 @@ export default async function HomePage() {
         <div className="editorial-container">
           <ScrollReveal className="trending-header">
             <h2 className="section-micro-heading">
-              {landingPage.editorialGridSection.sectionTitle}
+              {editorialGridSection?.sectionTitle || 'Still Trending'}
             </h2>
             <Link
-              href={landingPage.editorialGridSection.browseAllHref || '/posts'}
+              href={editorialGridSection?.browseAllHref || '/posts'}
               className="bracket-link"
             >
-              {landingPage.editorialGridSection.browseAllLabel || '[ Browse All Dispatches ]'}
+              {editorialGridSection?.browseAllLabel || '[ Browse All Dispatches ]'}
             </Link>
           </ScrollReveal>
 
@@ -252,7 +270,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="empty-state">
-              {landingPage.editorialGridSection.emptyText ||
+              {editorialGridSection?.emptyText ||
                 'New editorial dispatches and market reports will appear here soon.'}
             </div>
           )}
