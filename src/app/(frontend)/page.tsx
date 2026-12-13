@@ -40,11 +40,7 @@ export default async function HomePage() {
   const aboutSection = landingPage?.aboutSection
   const editorialGridSection = landingPage?.editorialGridSection
 
-  const heroImageUrl = resolveMediaUrl(
-    hero?.heroImage,
-    '/demo/hero-editorial.jpg',
-    'hero',
-  )
+  const heroImageUrl = resolveMediaUrl(hero?.heroImage, '/demo/hero-editorial.jpg')
   const miniLeadImageUrl = resolveMediaUrl(
     hero?.miniFeatureImage,
     leadPosts[0]
