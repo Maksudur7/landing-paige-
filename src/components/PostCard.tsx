@@ -13,7 +13,11 @@ export function PostCard({
   variant?: 'portrait' | 'horizontal'
   minimal?: boolean
 }) {
-  const imageSrc = resolveMediaUrl(post.featuredImage, post.fallbackImagePath, 'card')
+  const imageSrc = resolveMediaUrl(
+    post.featuredImage,
+    post.fallbackImagePath,
+    variant === 'horizontal' ? 'card' : undefined,
+  )
 
   if (variant === 'horizontal') {
     return (
