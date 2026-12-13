@@ -10,6 +10,11 @@ import {
   buildPostMetadata,
 } from '@/lib/seo'
 import { getPublishedPosts } from '@/lib/cms'
+import {
+  importCategoriesFromJson,
+  importEvidenceDocumentsFromJson,
+  importPostsFromJson,
+} from '@/lib/jsonImport'
 
 import { describe, it, beforeAll, expect } from 'vitest'
 
@@ -174,5 +179,172 @@ describe('Payload CMS Editorial Blog, Dynamic Tables & Verification', () => {
     expect(postMeta.openGraph).toBeDefined()
     const postJsonLd = buildPostDetailJsonLd(siteSettings, firstPost)
     expect((postJsonLd['@graph'] as unknown[]).length).toBe(2)
+  })
+
+  it('imports, normalizes, updates by targetId, and validates posts via importPostsFromJson', async () => {
+    const [categories, evidenceDocs] = await Promise.all([
+      payload.find({ collection: 'categories', limit: 1, depth: 0 }),
+      payload.find({ collection: 'evidence-documents', limit: 1, depth: 0 }),
+    ])
+
+    const existingCat = categories.docs[0]
+    const existingEvidence = evidenceDocs.docs[0]
+    expect(existingCat).toBeDefined()
+    expect(existingEvidence).toBeDefined()
+
+    const uniqueSlug = `json-import-test-${Date.now()}`
+
+    const createResult = await importPostsFromJson({
+      payload,
+      input: {
+        id: 999999,
+        title: 'JSON Import Verification Test Post',
+        slug: uniqueSlug,
+        postType: 'feature',
+        placement: 'archive-only',
+        summary: 'Safe integration test verifying normalized JSON import.',
+        categories: [{ id: 999999, slug: existingCat.slug }],
+        supportingEvidence: [{ id: 999999, documentCode: existingEvidence.documentCode }],
+        featuredImage: { id: 999999 },
+        content: buildLexicalDocument([{ type: 'paragraph', text: 'Imported test body copy.' }]),
+        detailsTableColumns: {
+          column1Label: 'Field',
+          column2Label: 'Value',
+          column3Label: 'Notes',
+        },
+        dynamicDetailsTable: [
+          {
+            id: 'stale-row-id-123',
+            fieldLabel: 'Test Row',
+            fieldValue: 'Normalized Value',
+            fieldNotes: 'Row note',
+            highlight: true,
+          },
+        ],
+        _status: 'published',
+      },
+    })
+
+    expect(createResult.results[0]?.error).toBeUndefined()
+    expect(createResult.summary.created).toBe(1)
+    expect(createResult.summary.failed).toBe(0)
+    const createdId = createResult.results[0]?.id
+    expect(createdId).toBeDefined()
+
+    const updatedSlug = `${uniqueSlug}-updated`
+    const updateByTargetResult = await importPostsFromJson({
+      payload,
+      targetId: createdId,
+      input: {
+        title: 'Updated via targetId',
+        slug: updatedSlug,
+        postType: 'feature',
+        placement: 'archive-only',
+        summary: 'Updated summary via targetId.',
+        content: buildLexicalDocument([{ type: 'paragraph', text: 'Updated test body.' }]),
+        _status: 'published',
+      },
+    })
+
+    expect(updateByTargetResult.results[0]?.error).toBeUndefined()
+    expect(updateByTargetResult.summary.updated).toBe(1)
+    expect(updateByTargetResult.results[0]?.id).toBe(createdId)
+
+    const invalidReportResult = await importPostsFromJson({
+      payload,
+      input: {
+        title: 'Unverified Report Should Fail',
+        slug: `${uniqueSlug}-invalid`,
+        postType: 'report',
+        placement: 'archive-only',
+        summary: 'Should trigger handlePostHooks verification error.',
+        supportingEvidence: [],
+        verificationChecklist: {
+          evidenceVerified: false,
+        },
+        content: buildLexicalDocument([{ type: 'paragraph', text: 'Test' }]),
+        _status: 'published',
+      },
+    })
+
+    expect(invalidReportResult.summary.failed).toBe(1)
+    expect(invalidReportResult.results[0]?.action).toBe('error')
+
+    if (createdId) {
+      await payload.delete({
+        collection: 'posts',
+        id: createdId,
+        overrideAccess: true,
+      })
+    }
+  })
+
+  it('imports and upserts Categories and Evidence Documents via JSON helpers', async () => {
+    const suffix = Date.now()
+    const catSlug = `test-cat-${suffix}`
+    const docCode = `EX-TEST-${suffix}`
+
+    const catCreate = await importCategoriesFromJson({
+      payload,
+      input: {
+        id: 999999,
+        title: 'Test Category Import',
+        slug: catSlug,
+        description: 'Created via JSON category importer.',
+      },
+    })
+    expect(catCreate.results[0]?.error).toBeUndefined()
+    expect(catCreate.summary.created).toBe(1)
+    const catId = catCreate.results[0]?.id
+    expect(catId).toBeDefined()
+
+    const catUpdate = await importCategoriesFromJson({
+      payload,
+      targetId: catId,
+      input: {
+        title: 'Test Category Updated',
+        slug: `${catSlug}-updated`,
+      },
+    })
+    expect(catUpdate.results[0]?.error).toBeUndefined()
+    expect(catUpdate.summary.updated).toBe(1)
+    expect(catUpdate.results[0]?.id).toBe(catId)
+
+    const evCreate = await importEvidenceDocumentsFromJson({
+      payload,
+      input: {
+        id: 999999,
+        documentCode: docCode,
+        title: 'Test Evidence JSON Import',
+        documentType: 'public-record',
+        sourceReference: 'County Recorder Test Index',
+        verificationStatus: 'verified',
+        summary: 'Verified test exhibit imported via JSON.',
+        documentFile: { id: 999999 },
+      },
+    })
+    expect(evCreate.results[0]?.error).toBeUndefined()
+    expect(evCreate.summary.created).toBe(1)
+    const evId = evCreate.results[0]?.id
+    expect(evId).toBeDefined()
+
+    const evUpdate = await importEvidenceDocumentsFromJson({
+      payload,
+      targetId: evId,
+      input: {
+        documentCode: `${docCode}-UPD`,
+        title: 'Test Evidence Updated',
+      },
+    })
+    expect(evUpdate.results[0]?.error).toBeUndefined()
+    expect(evUpdate.summary.updated).toBe(1)
+    expect(evUpdate.results[0]?.id).toBe(evId)
+
+    if (catId) {
+      await payload.delete({ collection: 'categories', id: catId, overrideAccess: true })
+    }
+    if (evId) {
+      await payload.delete({ collection: 'evidence-documents', id: evId, overrideAccess: true })
+    }
   })
 })

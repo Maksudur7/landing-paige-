@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { createJsonImportEndpoint, importEvidenceDocumentsFromJson } from '../lib/jsonImport'
 
 export const EvidenceDocuments: CollectionConfig = {
   slug: 'evidence-documents',
@@ -7,6 +8,9 @@ export const EvidenceDocuments: CollectionConfig = {
     defaultColumns: ['documentCode', 'title', 'documentType', 'verificationStatus', 'recordDate'],
     description:
       'Registry of primary-source public records and verified supporting exhibits linked to published reports.',
+    components: {
+      beforeListTable: ['/components/admin/CollectionJsonImporter#CollectionJsonImporter'],
+    },
   },
   access: {
     read: ({ req: { user } }) => {
@@ -18,7 +22,17 @@ export const EvidenceDocuments: CollectionConfig = {
       }
     },
   },
+  endpoints: [createJsonImportEndpoint(importEvidenceDocumentsFromJson)],
   fields: [
+    {
+      name: 'jsonImporter',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/CollectionJsonImporter#CollectionJsonImporter',
+        },
+      },
+    },
     {
       name: 'documentCode',
       type: 'text',

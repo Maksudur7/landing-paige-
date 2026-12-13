@@ -1,14 +1,28 @@
 import type { CollectionConfig } from 'payload'
+import { createJsonImportEndpoint, importCategoriesFromJson } from '../lib/jsonImport'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   admin: {
     useAsTitle: 'title',
+    components: {
+      beforeListTable: ['/components/admin/CollectionJsonImporter#CollectionJsonImporter'],
+    },
   },
   access: {
     read: () => true,
   },
+  endpoints: [createJsonImportEndpoint(importCategoriesFromJson)],
   fields: [
+    {
+      name: 'jsonImporter',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/CollectionJsonImporter#CollectionJsonImporter',
+        },
+      },
+    },
     {
       name: 'title',
       type: 'text',

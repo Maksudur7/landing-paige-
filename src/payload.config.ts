@@ -62,6 +62,7 @@ export default buildConfig({
           idleTimeoutMillis: 5000,
           allowExitOnIdle: true,
         },
+        push: process.env.PAYLOAD_PG_PUSH === 'true',
         migrationDir: path.resolve(dirname, 'migrations/postgres'),
         prodMigrations: pgMigrations,
       })

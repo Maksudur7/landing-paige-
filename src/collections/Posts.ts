@@ -1,4 +1,5 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload'
+import { createJsonImportEndpoint, importPostsFromJson } from '../lib/jsonImport'
 
 function slugifyTitle(value: string): string {
   return value
@@ -59,6 +60,9 @@ export const Posts: CollectionConfig = {
     defaultColumns: ['title', 'postType', 'placement', '_status', 'publishedAt'],
     description:
       'Editorial blog articles, news stories, and documented reports with customizable dynamic data tables.',
+    components: {
+      beforeListTable: ['/components/admin/CollectionJsonImporter#CollectionJsonImporter'],
+    },
   },
   versions: {
     drafts: true,
@@ -73,10 +77,20 @@ export const Posts: CollectionConfig = {
       }
     },
   },
+  endpoints: [createJsonImportEndpoint(importPostsFromJson)],
   hooks: {
     beforeChange: [handlePostHooks],
   },
   fields: [
+    {
+      name: 'jsonImporter',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/CollectionJsonImporter#CollectionJsonImporter',
+        },
+      },
+    },
     {
       name: 'title',
       type: 'text',
