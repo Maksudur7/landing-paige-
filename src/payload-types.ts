@@ -285,6 +285,7 @@ export interface Media {
    * Only publish photos with verified legal permission for publication.
    */
   permissionReference?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -348,6 +349,7 @@ export interface DocumentFile {
   id: number;
   title: string;
   redactionApplied?: boolean | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -599,6 +601,7 @@ export interface EvidenceDocumentsSelect<T extends boolean = true> {
 export interface DocumentFilesSelect<T extends boolean = true> {
   title?: T;
   redactionApplied?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -639,6 +642,7 @@ export interface MediaSelect<T extends boolean = true> {
   sourceAttribution?: T;
   licenseType?: T;
   permissionReference?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { getPayload, type Where } from 'payload'
 import config from '@/payload.config'
 import type {
@@ -9,6 +10,11 @@ import type {
   Post,
   SiteSetting,
 } from '@/payload-types'
+
+const reactCache: <T extends (...args: never[]) => unknown>(fn: T) => T =
+  'cache' in React && typeof React.cache === 'function'
+    ? (React.cache as <T extends (...args: never[]) => unknown>(fn: T) => T)
+    : (fn) => fn
 
 const globalForCms = globalThis as typeof globalThis & {
   __payloadInflight?: Promise<Awaited<ReturnType<typeof getPayload>>> | null
@@ -31,20 +37,20 @@ export async function getPayloadClient() {
   return initPromise
 }
 
-export async function getSiteContext(): Promise<{
+export const getSiteContext = reactCache(async (): Promise<{
   siteSettings: SiteSetting
   landingPage: LandingPage
-}> {
+}> => {
   const payload = await getPayloadClient()
   const [siteSettings, landingPage] = await Promise.all([
-    payload.findGlobal({ slug: 'site-settings', depth: 2 }),
-    payload.findGlobal({ slug: 'landing-page', depth: 2 }),
+    payload.findGlobal({ slug: 'site-settings', depth: 1 }),
+    payload.findGlobal({ slug: 'landing-page', depth: 1 }),
   ])
 
   return { siteSettings, landingPage }
-}
+})
 
-export async function getCategories(): Promise<Category[]> {
+export const getCategories = reactCache(async (): Promise<Category[]> => {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'categories',
@@ -52,9 +58,9 @@ export async function getCategories(): Promise<Category[]> {
     sort: 'title',
   })
   return result.docs
-}
+})
 
-export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+export const getCategoryBySlug = reactCache(async (slug: string): Promise<Category | null> => {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'categories',
@@ -66,7 +72,7 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
     limit: 1,
   })
   return result.docs[0] ?? null
-}
+})
 
 export async function getPublishedPosts(options?: {
   limit?: number
@@ -138,7 +144,7 @@ export async function getPublishedPosts(options?: {
 
   const result = await payload.find({
     collection: 'posts',
-    depth: 2,
+    depth: 1,
     limit: options?.limit ?? 24,
     sort: '-publishedAt',
     where: {
@@ -149,7 +155,7 @@ export async function getPublishedPosts(options?: {
   return result.docs
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
+export const getPostBySlug = reactCache(async (slug: string): Promise<Post | null> => {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'posts',
@@ -172,9 +178,9 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
   })
 
   return result.docs[0] ?? null
-}
+})
 
-export async function getVerifiedEvidence(limit = 20): Promise<EvidenceDocument[]> {
+export const getVerifiedEvidence = reactCache(async (limit = 20): Promise<EvidenceDocument[]> => {
   const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'evidence-documents',
@@ -189,7 +195,7 @@ export async function getVerifiedEvidence(limit = 20): Promise<EvidenceDocument[
   })
 
   return result.docs
-}
+})
 
 const POST_TYPE_LABELS: Record<Post['postType'], string> = {
   feature: 'Editorial Feature',

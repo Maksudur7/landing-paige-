@@ -57,9 +57,10 @@ export default buildConfig({
     ? postgresAdapter({
         pool: {
           connectionString: databaseUrl,
-          max: 10,
-          connectionTimeoutMillis: 10000,
-          idleTimeoutMillis: 10000,
+          max: 5,
+          connectionTimeoutMillis: 8000,
+          idleTimeoutMillis: 5000,
+          allowExitOnIdle: true,
         },
         migrationDir: path.resolve(dirname, 'migrations/postgres'),
         prodMigrations: pgMigrations,

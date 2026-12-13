@@ -24,14 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [{ siteSettings, landingPage }, freshPosts, gridPosts, leadPosts, fallbackPosts] =
-    await Promise.all([
-      getSiteContext(),
-      getPublishedPosts({ placement: 'fresh-list', limit: 4 }),
-      getPublishedPosts({ placement: 'grid', limit: 8 }),
-      getPublishedPosts({ placement: 'hero-lead', limit: 1 }),
-      getPublishedPosts({ limit: 8 }),
-    ])
+  const [{ siteSettings, landingPage }, allPublished] = await Promise.all([
+    getSiteContext(),
+    getPublishedPosts({ limit: 24 }),
+  ])
+
+  const freshPosts = allPublished.filter((post) => post.placement === 'fresh-list').slice(0, 4)
+  const gridPosts = allPublished.filter((post) => post.placement === 'grid').slice(0, 8)
+  const leadPosts = allPublished.filter((post) => post.placement === 'hero-lead').slice(0, 1)
+  const fallbackPosts = allPublished.slice(0, 8)
 
   const hero = landingPage?.hero
   const featuredRowSection = landingPage?.featuredRowSection
