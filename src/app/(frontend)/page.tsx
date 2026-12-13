@@ -51,12 +51,10 @@ export default async function HomePage() {
   const newsletterSideUrl = resolveMediaUrl(
     newsletterSection?.sideImage,
     '/demo/newsletter-feature.jpg',
-    'hero',
   )
   const panoramicUrl = resolveMediaUrl(
     aboutSection?.panoramicImage,
     '/demo/panoramic-strip.jpg',
-    'hero',
   )
 
   const highlightedList =
