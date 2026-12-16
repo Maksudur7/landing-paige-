@@ -33,6 +33,30 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/**': ['./public/demo/**/*'],
   },
+  async redirects() {
+    return [
+      {
+        source: '/dispatches',
+        destination: '/posts',
+        permanent: true,
+      },
+      {
+        source: '/dispatches/:path*',
+        destination: '/posts/:path*',
+        permanent: true,
+      },
+      {
+        source: '/evidence-registry',
+        destination: '/evidence',
+        permanent: true,
+      },
+      {
+        source: '/right-of-reply',
+        destination: '/contact',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {

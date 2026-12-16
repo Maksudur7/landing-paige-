@@ -251,6 +251,26 @@ export function asMedia(value: number | Media | null | undefined): Media | null 
   return value && typeof value === 'object' ? value : null
 }
 
+const DEMO_JPG_FILES = new Set([
+  'hero-editorial',
+  'lead-thumb',
+  'newsletter-feature',
+  'panoramic-strip',
+  'post-card-1',
+  'post-card-2',
+  'post-card-3',
+  'post-card-4',
+])
+
+function normalizeFallbackImagePath(fallbackPath?: string | null): string | null {
+  if (!fallbackPath) return null
+  const match = fallbackPath.match(/^\/demo\/([a-z0-9-]+)\.png$/i)
+  if (match && DEMO_JPG_FILES.has(match[1].toLowerCase())) {
+    return `/demo/${match[1].toLowerCase()}.jpg`
+  }
+  return fallbackPath
+}
+
 export function resolveMediaUrl(
   mediaValue: number | Media | null | undefined,
   fallbackPath?: string | null,
@@ -262,7 +282,7 @@ export function resolveMediaUrl(
     if (preferredSize === 'hero' && media.sizes?.hero?.url) return media.sizes.hero.url
     if (media.url) return media.url
   }
-  return fallbackPath || null
+  return normalizeFallbackImagePath(fallbackPath)
 }
 
 export function asDocumentFile(
