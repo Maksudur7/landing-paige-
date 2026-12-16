@@ -772,7 +772,8 @@ h4 {
 .portrait-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  row-gap: 32px;
+  column-gap: 12px;
 }
 
 .portrait-card {
@@ -1000,6 +1001,8 @@ h4 {
 
 .archive-search-form {
   display: flex;
+  align-items: center;
+  gap: 8px;
   border-bottom: 1.5px solid var(--brand-magenta);
   min-width: 240px;
 }
@@ -1008,9 +1011,14 @@ h4 {
   flex: 1;
   border: none;
   outline: none;
+  background: transparent;
   padding: 6px 4px;
   font-size: 13.5px;
   color: var(--brand-magenta);
+}
+
+.archive-search-form input::placeholder {
+  color: rgba(168, 0, 164, 0.55);
 }
 
 .archive-search-form button {

@@ -9,7 +9,7 @@ import {
   buildPostDetailJsonLd,
   buildPostMetadata,
 } from '@/lib/seo'
-import { getPublishedPosts } from '@/lib/cms'
+import { getPublishedPosts, resolveMediaUrl } from '@/lib/cms'
 import {
   importCategoriesFromJson,
   importEvidenceDocumentsFromJson,
@@ -346,5 +346,11 @@ describe('Payload CMS Editorial Blog, Dynamic Tables & Verification', () => {
     if (evId) {
       await payload.delete({ collection: 'evidence-documents', id: evId, overrideAccess: true })
     }
+  })
+
+  it('normalizes legacy .png demo fallback paths to .jpg without altering custom paths', () => {
+    expect(resolveMediaUrl(null, '/demo/post-card-4.png')).toBe('/demo/post-card-4.jpg')
+    expect(resolveMediaUrl(null, '/demo/hero-editorial.png')).toBe('/demo/hero-editorial.jpg')
+    expect(resolveMediaUrl(null, '/demo/custom-upload.png')).toBe('/demo/custom-upload.png')
   })
 })
