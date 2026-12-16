@@ -97,6 +97,14 @@ export default async function PostsArchivePage({
               placeholder="Search headlines..."
               aria-label="Search headlines"
             />
+            {q && (
+              <Link
+                href={category ? `/posts?category=${encodeURIComponent(category)}` : '/posts'}
+                className="bracket-link"
+              >
+                [ Clear ]
+              </Link>
+            )}
             <button type="submit">[ Search ]</button>
           </form>
         </div>
